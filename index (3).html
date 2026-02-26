@@ -1,0 +1,128 @@
+// js/cart.js
+(function () {
+  const CART_KEY = "pantrypop_cart_v1";
+
+  function getCart() {
+    const raw = localStorage.getItem(CART_KEY);
+    if (!raw) return [];
+    try {
+      const parsed = JSON.parse(raw);
+      return Array.isArray(parsed) ? parsed : [];
+    } catch {
+      return [];
+    }
+  }
+
+  function saveCart(cart) {
+    localStorage.setItem(CART_KEY, JSON.stringify(cart));
+    window.dispatchEvent(new Event("pantrypop:cart_updated"));
+  }
+
+  function cartCount(cart = getCart()) {
+    return cart.reduce((sum, item) => sum + Number(item.qty || 0), 0);
+  }
+
+  function addToCart({ productId, weightG, qty }) {
+    const cart = getCart();
+    const w = String(weightG);
+    const q = Math.max(1, Number(qty || 1));
+
+    const existing = cart.find((i) => i.productId === productId && String(i.weightG) === w);
+    if (existing) existing.qty += q;
+    else cart.push({ productId, weightG: Number(w), qty: q });
+
+    saveCart(cart);
+    return cart;
+  }
+
+  function updateQty(productId, weightG, newQty) {
+    const cart = getCart();
+    const q = Math.max(1, Number(newQty || 1));
+    const item = cart.find((i) => i.productId === productId && String(i.weightG) === String(weightG));
+    if (item) item.qty = q;
+    saveCart(cart);
+  }
+
+  function removeItem(productId, weightG) {
+    const cart = getCart().filter((i) => !(i.productId === productId && String(i.weightG) === String(weightG)));
+    saveCart(cart);
+  }
+
+  function clearCart() {
+    saveCart([]);
+  }
+
+  function getLinePrice(product, weightG) {
+    const w = String(weightG);
+    const opt = product?.weights?.[w];
+    if (!opt || !opt.enabled) return null;
+    return { lkr: Number(opt.lkr), usd: Number(opt.usd) };
+  }
+
+  function cartTotals(currency = "LKR") {
+    const products = PantryPop.Products.getProducts();
+    const cart = getCart();
+
+    let total = 0;
+    for (const item of cart) {
+      const p = products.find((x) => x.id === item.productId);
+      if (!p) continue;
+      const price = getLinePrice(p, item.weightG);
+      if (!price) continue;
+      total += (currency === "USD" ? price.usd : price.lkr) * Number(item.qty || 0);
+    }
+    return total;
+  }
+
+  function bindCartBadge() {
+    const badge = document.querySelector("[data-cart-badge]");
+    if (!badge) return;
+
+    const update = () => {
+      const count = cartCount();
+      badge.textContent = String(count);
+      badge.classList.toggle("hidden", count <= 0);
+    };
+
+    update();
+    window.addEventListener("pantrypop:cart_updated", update);
+  }
+
+  function bindAddToCartButtons() {
+    document.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-add-to-cart]");
+      if (!btn) return;
+
+      const productId = btn.getAttribute("data-product-id");
+      const select = document.querySelector(`[data-weight-select="${productId}"]`);
+      const qtyInput = document.querySelector(`[data-qty-input="${productId}"]`);
+
+      const weightG = select ? Number(select.value) : Number(btn.getAttribute("data-weight-g") || 200);
+      const qty = qtyInput ? Number(qtyInput.value || 1) : Number(btn.getAttribute("data-qty") || 1);
+
+      addToCart({ productId, weightG, qty });
+
+      btn.classList.add("opacity-70");
+      btn.textContent = "Added ✓";
+      setTimeout(() => {
+        btn.classList.remove("opacity-70");
+        btn.textContent = "Add to Cart";
+      }, 900);
+    });
+  }
+
+  window.PantryPop = window.PantryPop || {};
+  window.PantryPop.Cart = {
+    CART_KEY,
+    getCart,
+    saveCart,
+    cartCount,
+    addToCart,
+    updateQty,
+    removeItem,
+    clearCart,
+    cartTotals,
+    bindCartBadge,
+    bindAddToCartButtons,
+  };
+})();

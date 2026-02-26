@@ -1,0 +1,165 @@
+// js/products.js
+(function () {
+  const DEFAULT_PRODUCTS = [
+    {
+      id: "banana",
+      name: "Dehydrated Banana",
+      category: "Fruits",
+      bestSeller: false,
+      short: "Naturally sweet Sri Lankan bananas gently dehydrated for maximum flavor and nutrition.",
+      ingredients: "100% Banana",
+      image: "assets/banana.jpg",
+      nutritionPer100g: { energyKcal: 346, proteinG: 3.9, carbsG: 88.3, fiberG: 9.9, fatG: 1.2, sugarsG: 47.0, sodiumMg: 6 },
+      weights: {
+        "200": { lkr: 850, usd: 6.99, enabled: true },
+        "500": { lkr: 1950, usd: 14.99, enabled: true },
+        "1000": { lkr: 3700, usd: 26.99, enabled: true },
+      },
+    },
+    {
+      id: "mango",
+      name: "Dried Mango",
+      category: "Fruits",
+      bestSeller: true,
+      short: "Premium tropical mango slices. No added sugar. Sweet & tart balance.",
+      ingredients: "100% Mango",
+      image: "assets/mango.jpg",
+      nutritionPer100g: { energyKcal: 319, proteinG: 2.5, carbsG: 78.0, fiberG: 8.0, fatG: 1.0, sugarsG: 66.0, sodiumMg: 5 },
+      weights: {
+        "200": { lkr: 950, usd: 8.49, enabled: true },
+        "500": { lkr: 2200, usd: 15.99, enabled: true },
+        "1000": { lkr: 4200, usd: 28.99, enabled: true },
+      },
+    },
+    {
+      id: "orange",
+      name: "Dried Orange Slices",
+      category: "Fruits",
+      bestSeller: false,
+      short: "Zesty dehydrated orange wheels. Perfect for tea, cocktails, or snacks.",
+      ingredients: "100% Orange",
+      image: "assets/orange.jpg",
+      nutritionPer100g: { energyKcal: 301, proteinG: 5.0, carbsG: 72.0, fiberG: 13.0, fatG: 1.5, sugarsG: 60.0, sodiumMg: 3 },
+      weights: {
+        "200": { lkr: 750, usd: 5.99, enabled: true },
+        "500": { lkr: 0, usd: 0, enabled: false },
+        "1000": { lkr: 0, usd: 0, enabled: false },
+      },
+    },
+    {
+      id: "cashew",
+      name: "Whole Cashews",
+      category: "Nuts",
+      bestSeller: true,
+      short: "Hand-selected jumbo Sri Lankan cashews. Creamy, crunchy, export grade.",
+      ingredients: "100% Cashews",
+      image: "assets/cashew.jpg",
+      nutritionPer100g: { energyKcal: 553, proteinG: 18.2, carbsG: 30.2, fiberG: 3.3, fatG: 43.9, sugarsG: 5.9, sodiumMg: 12 },
+      weights: {
+        "200": { lkr: 1200, usd: 9.99, enabled: true },
+        "500": { lkr: 2850, usd: 21.99, enabled: true },
+        "1000": { lkr: 5400, usd: 39.99, enabled: true },
+      },
+    },
+    {
+      id: "almond",
+      name: "Almonds",
+      category: "Nuts",
+      bestSeller: false,
+      short: "High-quality raw almonds packed with plant protein and essential nutrients.",
+      ingredients: "100% Almonds",
+      image: "assets/almond.jpg",
+      nutritionPer100g: { energyKcal: 579, proteinG: 21.2, carbsG: 21.6, fiberG: 12.5, fatG: 49.9, sugarsG: 4.4, sodiumMg: 1 },
+      weights: {
+        "200": { lkr: 1150, usd: 9.49, enabled: true },
+        "500": { lkr: 2750, usd: 20.99, enabled: true },
+        "1000": { lkr: 5200, usd: 37.99, enabled: true },
+      },
+    },
+    {
+      id: "pumpkin",
+      name: "Pumpkin Seeds",
+      category: "Seeds",
+      bestSeller: false,
+      short: "Raw hulled pepitas. Rich in magnesium, zinc, and healthy fats.",
+      ingredients: "100% Pumpkin Seeds",
+      image: "assets/pumpkin.jpg",
+      nutritionPer100g: { energyKcal: 559, proteinG: 30.2, carbsG: 10.7, fiberG: 6.0, fatG: 49.1, sugarsG: 1.4, sodiumMg: 7 },
+      weights: {
+        "200": { lkr: 750, usd: 5.99, enabled: true },
+        "500": { lkr: 1650, usd: 12.99, enabled: true },
+        "1000": { lkr: 3100, usd: 22.99, enabled: true },
+      },
+    },
+  ];
+
+  const STORAGE_KEY = "pantrypop_products_v1";
+
+  function deepClone(obj) {
+    return JSON.parse(JSON.stringify(obj));
+  }
+
+  function getProducts() {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return deepClone(DEFAULT_PRODUCTS);
+    try {
+      const parsed = JSON.parse(raw);
+      if (!Array.isArray(parsed) || parsed.length === 0) return deepClone(DEFAULT_PRODUCTS);
+      return parsed;
+    } catch {
+      return deepClone(DEFAULT_PRODUCTS);
+    }
+  }
+
+  function saveProducts(products) {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(products));
+  }
+
+  function resetProducts() {
+    saveProducts(deepClone(DEFAULT_PRODUCTS));
+  }
+
+  function findProductById(id) {
+    return getProducts().find((p) => p.id === id) || null;
+  }
+
+  function formatMoneyLKR(n) {
+    const num = Number(n || 0);
+    return "LKR " + num.toLocaleString("en-LK", { maximumFractionDigits: 0 });
+  }
+
+  function formatMoneyUSD(n) {
+    const num = Number(n || 0);
+    return "$" + num.toFixed(2);
+  }
+
+  function perGram(price, grams) {
+    if (!grams || grams <= 0) return 0;
+    return Number(price) / Number(grams);
+  }
+
+  function weightLabel(g) {
+    const grams = Number(g);
+    if (grams === 1000) return "1kg";
+    return grams + "g";
+  }
+
+  function safeImg(src) {
+    // Fallback if missing
+    return src || "assets/product-fallback.png";
+  }
+
+  window.PantryPop = window.PantryPop || {};
+  window.PantryPop.Products = {
+    STORAGE_KEY,
+    getProducts,
+    saveProducts,
+    resetProducts,
+    findProductById,
+    formatMoneyLKR,
+    formatMoneyUSD,
+    perGram,
+    weightLabel,
+    safeImg,
+  };
+})();

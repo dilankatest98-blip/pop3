@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PantryPop | Shop</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style> body{font-family:Inter,system-ui,sans-serif} </style>
+</head>
+<body class="bg-[#FAF8F5] text-gray-900 min-h-screen flex flex-col">
+
+  <div class="w-full bg-[#1E4D2B] text-[#B8935A] text-xs font-semibold py-2 px-4 text-center">
+    Launch Offer – 10% OFF First Order • Free Delivery Over LKR 5,000 • Export Quality – Shipping Worldwide
+  </div>
+
+  <header class="sticky top-0 z-40 bg-[#FAF8F5]/95 backdrop-blur border-b border-[#1E4D2B]/10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+      <a href="index.html" class="flex items-center gap-3">
+        <img src="assets/logo.png" class="w-9 h-9 rounded-full bg-white object-contain border border-[#1E4D2B]/10" alt="Logo">
+        <div class="font-extrabold tracking-tight text-[#1E4D2B]">PANTRYPOP</div>
+      </a>
+      <nav class="hidden lg:flex items-center gap-7 text-sm font-semibold text-[#1E4D2B]/80">
+        <a class="hover:text-[#B8935A]" href="index.html">Home</a>
+        <a class="hover:text-[#B8935A]" href="shop.html">Shop</a>
+        <a class="hover:text-[#B8935A]" href="admin.html">Admin</a>
+      </nav>
+      <a href="cart.html" class="relative inline-flex items-center justify-center w-10 h-10 rounded-lg border border-[#1E4D2B]/10 bg-white hover:bg-[#FAF8F5]">
+        <span class="text-[#1E4D2B] font-bold">🛒</span>
+        <span data-cart-badge class="hidden absolute -top-2 -right-2 min-w-[18px] h-[18px] px-1 rounded-full bg-[#B8935A] text-white text-[10px] font-bold flex items-center justify-center border-2 border-[#FAF8F5]">0</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-10">
+    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-5">
+      <div>
+        <h1 class="text-3xl sm:text-4xl font-extrabold text-[#1E4D2B]">Shop</h1>
+        <p class="text-sm font-semibold text-[#1E4D2B]/60">Select your weight — see per-gram price instantly.</p>
+      </div>
+      <div class="flex gap-2 flex-wrap">
+        <button data-filter="All" class="filterBtn px-4 py-2 rounded-full bg-[#1E4D2B] text-white text-xs font-extrabold">All</button>
+        <button data-filter="Fruits" class="filterBtn px-4 py-2 rounded-full bg-white border border-[#1E4D2B]/15 text-[#1E4D2B] text-xs font-extrabold">Fruits</button>
+        <button data-filter="Nuts" class="filterBtn px-4 py-2 rounded-full bg-white border border-[#1E4D2B]/15 text-[#1E4D2B] text-xs font-extrabold">Nuts</button>
+        <button data-filter="Seeds" class="filterBtn px-4 py-2 rounded-full bg-white border border-[#1E4D2B]/15 text-[#1E4D2B] text-xs font-extrabold">Seeds</button>
+        <button data-filter="Best" class="filterBtn px-4 py-2 rounded-full bg-white border border-[#B8935A]/40 text-[#B8935A] text-xs font-extrabold">Best Sellers</button>
+      </div>
+    </div>
+
+    <div id="grid" class="mt-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+  </main>
+
+  <footer class="mt-auto bg-[#1E4D2B] text-white">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-6 text-xs font-semibold text-white/60 flex items-center justify-between">
+      <span>© PantryPop</span>
+      <a class="hover:text-[#B8935A]" href="index.html">Back to Home</a>
+    </div>
+  </footer>
+
+  <script src="js/products.js"></script>
+  <script src="js/cart.js"></script>
+  <script>
+    PantryPop.Cart.bindCartBadge();
+    PantryPop.Cart.bindAddToCartButtons();
+
+    const grid = document.getElementById("grid");
+    let activeFilter = "All";
+
+    function productCard(p) {
+      const weights = Object.keys(p.weights).filter(w => p.weights[w].enabled);
+      const defaultW = weights[0] || "200";
+
+      return `
+        <div class="bg-white rounded-3xl border border-[#1E4D2B]/10 overflow-hidden shadow-sm hover:shadow-lg transition">
+          <a href="product.html?id=${p.id}" class="block">
+            <div class="aspect-[4/3] bg-[#FAF8F5]">
+              <img src="${PantryPop.Products.safeImg(p.image)}" class="w-full h-full object-cover" alt="${p.name}">
+            </div>
+          </a>
+          <div class="p-6">
+            <div class="flex items-start justify-between gap-3">
+              <a href="product.html?id=${p.id}" class="font-extrabold text-[#1E4D2B] hover:text-[#B8935A]">${p.name}</a>
+              ${p.bestSeller ? `<span class="text-[10px] font-extrabold px-2 py-1 rounded-full bg-[#B8935A] text-white">BEST</span>` : ``}
+            </div>
+            <p class="mt-2 text-sm font-semibold text-[#1E4D2B]/70 line-clamp-2">${p.short}</p>
+
+            <div class="mt-4">
+              <label class="text-[10px] font-extrabold tracking-[0.18em] text-[#1E4D2B]/60 uppercase">Weight</label>
+              <select data-weight-select="${p.id}" class="mt-2 w-full px-4 py-3 rounded-xl border border-[#1E4D2B]/15 bg-white font-bold text-sm">
+                ${weights.map(w => {
+                  const opt = p.weights[w];
+                  const lkrpg = PantryPop.Products.perGram(opt.lkr, Number(w));
+                  const usdpg = PantryPop.Products.perGram(opt.usd, Number(w));
+                  return `<option value="${w}" ${w===defaultW?'selected':''}>
+                    ${PantryPop.Products.weightLabel(Number(w))} — ${PantryPop.Products.formatMoneyLKR(opt.lkr)} (${lkrpg.toFixed(2)}/g) — ${PantryPop.Products.formatMoneyUSD(opt.usd)} (${usdpg.toFixed(3)}/g)
+                  </option>`;
+                }).join("")}
+              </select>
+            </div>
+
+            <button data-add-to-cart data-product-id="${p.id}" class="mt-4 w-full h-12 rounded-xl bg-[#1E4D2B] text-white font-extrabold hover:bg-[#15381f]">
+              Add to Cart
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function matchesFilter(p) {
+      if (activeFilter === "All") return true;
+      if (activeFilter === "Best") return !!p.bestSeller;
+      return p.category === activeFilter;
+    }
+
+    function render() {
+      const products = PantryPop.Products.getProducts().filter(matchesFilter);
+      grid.innerHTML = products.map(productCard).join("");
+    }
+
+    document.querySelectorAll(".filterBtn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        activeFilter = btn.getAttribute("data-filter");
+        document.querySelectorAll(".filterBtn").forEach(b => b.className = "filterBtn px-4 py-2 rounded-full bg-white border border-[#1E4D2B]/15 text-[#1E4D2B] text-xs font-extrabold");
+        btn.className = "filterBtn px-4 py-2 rounded-full bg-[#1E4D2B] text-white text-xs font-extrabold";
+        if (activeFilter === "Best") btn.className = "filterBtn px-4 py-2 rounded-full bg-[#B8935A] text-white text-xs font-extrabold";
+        render();
+      });
+    });
+
+    render();
+  </script>
+</body>
+</html>

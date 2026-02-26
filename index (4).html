@@ -1,0 +1,110 @@
+// js/admin.js
+(function () {
+  const PASS = "PantryPop123"; // CHANGE LATER
+
+  function qs(sel) { return document.querySelector(sel); }
+  function el(tag, cls, html) {
+    const x = document.createElement(tag);
+    if (cls) x.className = cls;
+    if (html !== undefined) x.innerHTML = html;
+    return x;
+  }
+
+  function renderAdmin() {
+    const root = qs("#adminRoot");
+    if (!root) return;
+
+    const products = PantryPop.Products.getProducts();
+
+    root.innerHTML = "";
+    const header = el("div", "flex items-center justify-between mb-6");
+    header.appendChild(el("h1", "text-2xl font-bold text-[#1E4D2B]", "Admin Dashboard"));
+    const actions = el("div", "flex gap-2 flex-wrap");
+    const resetBtn = el("button", "px-4 py-2 rounded-lg bg-white border border-[#1E4D2B]/20 text-[#1E4D2B] font-semibold hover:bg-[#FAF8F5]");
+    resetBtn.textContent = "Reset to Default";
+    resetBtn.onclick = () => { PantryPop.Products.resetProducts(); renderAdmin(); };
+    const saveBtn = el("button", "px-4 py-2 rounded-lg bg-[#1E4D2B] text-white font-semibold hover:bg-[#15381f]");
+    saveBtn.textContent = "Save Changes";
+    saveBtn.onclick = () => {
+      PantryPop.Products.saveProducts(products);
+      alert("Saved! Your Shop/Product pages now use updated prices.");
+    };
+    actions.append(resetBtn, saveBtn);
+    header.appendChild(actions);
+    root.appendChild(header);
+
+    const wrap = el("div", "grid grid-cols-1 gap-4");
+    for (const p of products) {
+      const card = el("div", "bg-white rounded-2xl border border-[#1E4D2B]/10 p-6 shadow-sm");
+      card.appendChild(el("div", "flex items-center justify-between gap-4 mb-4",
+        `<div>
+          <div class="font-bold text-[#1E4D2B]">${p.name}</div>
+          <div class="text-xs text-[#1E4D2B]/60">ID: ${p.id} • ${p.category} ${p.bestSeller ? "• Best Seller" : ""}</div>
+        </div>`
+      ));
+
+      const table = el("div", "grid grid-cols-1 md:grid-cols-3 gap-3");
+      const weights = ["200", "500", "1000"];
+      for (const w of weights) {
+        const opt = p.weights[w] || { lkr: 0, usd: 0, enabled: false };
+        const box = el("div", "bg-[#FAF8F5] rounded-xl border border-[#1E4D2B]/10 p-4");
+        box.appendChild(el("div", "text-sm font-bold text-[#1E4D2B] mb-3", `${w === "1000" ? "1kg" : w + "g"}`));
+
+        const row1 = el("div", "flex items-center justify-between gap-2 mb-2");
+        row1.appendChild(el("label", "text-xs font-semibold text-[#1E4D2B]/70", "Enabled"));
+        const chk = el("input");
+        chk.type = "checkbox";
+        chk.checked = !!opt.enabled;
+        chk.onchange = () => { p.weights[w].enabled = chk.checked; };
+        row1.appendChild(chk);
+        box.appendChild(row1);
+
+        const lkr = el("input", "w-full px-3 py-2 rounded-lg border border-[#1E4D2B]/20 text-sm mb-2");
+        lkr.type = "number";
+        lkr.value = Number(opt.lkr || 0);
+        lkr.placeholder = "LKR";
+        lkr.oninput = () => { p.weights[w].lkr = Number(lkr.value || 0); };
+
+        const usd = el("input", "w-full px-3 py-2 rounded-lg border border-[#1E4D2B]/20 text-sm");
+        usd.type = "number";
+        usd.step = "0.01";
+        usd.value = Number(opt.usd || 0);
+        usd.placeholder = "USD";
+        usd.oninput = () => { p.weights[w].usd = Number(usd.value || 0); };
+
+        box.appendChild(el("div", "text-xs font-semibold text-[#1E4D2B]/70 mb-1", "Price (LKR)"));
+        box.appendChild(lkr);
+        box.appendChild(el("div", "text-xs font-semibold text-[#1E4D2B]/70 mb-1", "Price (USD)"));
+        box.appendChild(usd);
+
+        table.appendChild(box);
+      }
+      card.appendChild(table);
+      wrap.appendChild(card);
+    }
+
+    root.appendChild(wrap);
+  }
+
+  function setupAdminLogin() {
+    const loginBox = qs("#loginBox");
+    const panel = qs("#panelBox");
+    const passInput = qs("#adminPass");
+    const err = qs("#err");
+    const loginBtn = qs("#loginBtn");
+    if (!loginBtn) return;
+
+    loginBtn.onclick = () => {
+      if ((passInput?.value || "") === PASS) {
+        loginBox?.classList.add("hidden");
+        panel?.classList.remove("hidden");
+        renderAdmin();
+      } else {
+        err?.classList.remove("hidden");
+      }
+    };
+  }
+
+  window.PantryPop = window.PantryPop || {};
+  window.PantryPop.Admin = { setupAdminLogin, renderAdmin };
+})();

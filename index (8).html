@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PantryPop | Cart</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style> body{font-family:Inter,system-ui,sans-serif} </style>
+</head>
+<body class="bg-[#FAF8F5] text-gray-900 min-h-screen flex flex-col">
+
+  <header class="sticky top-0 z-40 bg-[#FAF8F5]/95 backdrop-blur border-b border-[#1E4D2B]/10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+      <a href="index.html" class="flex items-center gap-3">
+        <img src="assets/logo.png" class="w-9 h-9 rounded-full bg-white object-contain border border-[#1E4D2B]/10" alt="Logo">
+        <div class="font-extrabold tracking-tight text-[#1E4D2B]">PANTRYPOP</div>
+      </a>
+      <a href="shop.html" class="px-4 py-2 rounded-xl bg-white border border-[#1E4D2B]/15 text-[#1E4D2B] text-sm font-extrabold hover:bg-[#FAF8F5]">Continue Shopping</a>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-10 w-full">
+    <h1 class="text-3xl font-extrabold text-[#1E4D2B]">Your Cart</h1>
+
+    <div class="mt-6 grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div class="lg:col-span-2 bg-white rounded-3xl border border-[#1E4D2B]/10 p-6" id="cartList"></div>
+
+      <div class="bg-white rounded-3xl border border-[#1E4D2B]/10 p-6 h-fit">
+        <div class="text-lg font-extrabold text-[#1E4D2B]">Summary</div>
+        <div class="mt-4 text-sm font-semibold text-[#1E4D2B]/70 flex justify-between">
+          <span>Items Total (LKR)</span><span id="totalLKR"></span>
+        </div>
+        <div class="mt-2 text-sm font-semibold text-[#1E4D2B]/70 flex justify-between">
+          <span>Items Total (USD)</span><span id="totalUSD"></span>
+        </div>
+        <a href="checkout.html" class="mt-6 block h-12 rounded-xl bg-[#1E4D2B] text-white font-extrabold text-center leading-[48px] hover:bg-[#15381f]">
+          Proceed to Checkout
+        </a>
+        <button id="clearBtn" class="mt-3 w-full h-12 rounded-xl bg-white border border-[#1E4D2B]/15 text-[#1E4D2B] font-extrabold hover:bg-[#FAF8F5]">
+          Clear Cart
+        </button>
+      </div>
+    </div>
+  </main>
+
+  <footer class="mt-auto bg-[#1E4D2B] text-white">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-6 text-xs font-semibold text-white/60 flex items-center justify-between">
+      <span>© PantryPop</span>
+      <a class="hover:text-[#B8935A]" href="shop.html">Shop</a>
+    </div>
+  </footer>
+
+  <script src="js/products.js"></script>
+  <script src="js/cart.js"></script>
+  <script>
+    const list = document.getElementById("cartList");
+    const totalLKR = document.getElementById("totalLKR");
+    const totalUSD = document.getElementById("totalUSD");
+
+    function renderCart() {
+      const products = PantryPop.Products.getProducts();
+      const cart = PantryPop.Cart.getCart();
+
+      if (cart.length === 0) {
+        list.innerHTML = `
+          <div class="text-center py-10">
+            <div class="text-xl font-extrabold text-[#1E4D2B]">Cart is empty</div>
+            <a href="shop.html" class="mt-4 inline-flex px-6 py-3 rounded-xl bg-[#1E4D2B] text-white font-extrabold hover:bg-[#15381f]">Go to Shop</a>
+          </div>
+        `;
+      } else {
+        list.innerHTML = cart.map(item => {
+          const p = products.find(x => x.id === item.productId);
+          if (!p) return "";
+          const w = String(item.weightG);
+          const opt = p.weights[w];
+          const lineLkr = (opt?.lkr || 0) * item.qty;
+          const lineUsd = (opt?.usd || 0) * item.qty;
+
+          return `
+            <div class="flex gap-4 py-4 border-b border-[#1E4D2B]/10 last:border-b-0">
+              <img src="${PantryPop.Products.safeImg(p.image)}" class="w-20 h-20 rounded-xl object-cover bg-[#FAF8F5]" alt="${p.name}">
+              <div class="flex-1">
+                <div class="flex items-start justify-between gap-3">
+                  <div>
+                    <div class="font-extrabold text-[#1E4D2B]">${p.name}</div>
+                    <div class="text-xs font-semibold text-[#1E4D2B]/60">${PantryPop.Products.weightLabel(Number(w))}</div>
+                  </div>
+                  <button class="text-xs font-extrabold text-red-600 hover:underline" onclick="removeItem('${p.id}', '${w}')">Remove</button>
+                </div>
+
+                <div class="mt-2 text-sm font-semibold text-[#1E4D2B]/70">
+                  ${PantryPop.Products.formatMoneyLKR(opt.lkr)} / ${PantryPop.Products.formatMoneyUSD(opt.usd)}
+                </div>
+
+                <div class="mt-3 flex items-center justify-between gap-4">
+                  <div class="flex items-center border border-[#1E4D2B]/15 rounded-xl overflow-hidden bg-[#FAF8F5]">
+                    <button class="w-10 h-10 font-extrabold text-[#1E4D2B] hover:bg-white" onclick="changeQty('${p.id}','${w}',${item.qty-1})">-</button>
+                    <div class="w-10 h-10 flex items-center justify-center font-extrabold">${item.qty}</div>
+                    <button class="w-10 h-10 font-extrabold text-[#1E4D2B] hover:bg-white" onclick="changeQty('${p.id}','${w}',${item.qty+1})">+</button>
+                  </div>
+                  <div class="text-sm font-extrabold text-[#1E4D2B]">
+                    ${PantryPop.Products.formatMoneyLKR(lineLkr)} • ${PantryPop.Products.formatMoneyUSD(lineUsd)}
+                  </div>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join("");
+      }
+
+      totalLKR.textContent = PantryPop.Products.formatMoneyLKR(PantryPop.Cart.cartTotals("LKR"));
+      totalUSD.textContent = PantryPop.Products.formatMoneyUSD(PantryPop.Cart.cartTotals("USD"));
+    }
+
+    window.changeQty = (id, w, qty) => {
+      PantryPop.Cart.updateQty(id, w, qty);
+      renderCart();
+    };
+
+    window.removeItem = (id, w) => {
+      PantryPop.Cart.removeItem(id, w);
+      renderCart();
+    };
+
+    document.getElementById("clearBtn").onclick = () => {
+      PantryPop.Cart.clearCart();
+      renderCart();
+    };
+
+    renderCart();
+  </script>
+</body>
+</html>
